@@ -1,4 +1,5 @@
 const Program = require('../models/program.model');
+const Station = require('../models/station.model');
 
 // Create new program
 exports.createProgram = async (req, res) => {
@@ -55,16 +56,30 @@ exports.getProgramsByDay = async (req, res) => {
   }
 };
 
-// Get current on-air program
+// Get current on-air program (Public endpoint - uses stationName query param)
 exports.getNowOnAir = async (req, res) => {
   try {
+    const { stationName } = req.query;
+
+    // Validate stationName parameter
+    if (!stationName) {
+      return res.status(400).json({ message: 'Station name is required' });
+    }
+
+    // Find station by name
+    const station = await Station.findOne({ stationName: stationName.trim() });
+
+    if (!station) {
+      return res.status(404).json({ message: 'Station not found' });
+    }
+
     const now = new Date();
     const currentTime = now.getHours().toString().padStart(2, '0') + ':' + 
                        now.getMinutes().toString().padStart(2, '0');
     const currentDay = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][now.getDay()];
 
     const program = await Program.findOne({
-      station: req.station._id,
+      station: station._id,
       days: currentDay,
       'duration.start': { $lte: currentTime },
       'duration.end': { $gt: currentTime }

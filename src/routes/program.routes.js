@@ -4,7 +4,39 @@ const programController = require('../controllers/program.controller');
 const auth = require('../middleware/auth.middleware');
 const { validate, schemas } = require('../middleware/validate.middleware');
 
-// All routes require authentication
+// Public endpoint - No authentication required
+/**
+ * @swagger
+ * /api/programs/now-on-air:
+ *   get:
+ *     summary: Get currently airing program (Public endpoint)
+ *     tags: [Programs]
+ *     parameters:
+ *       - in: query
+ *         name: stationName
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Name of the station
+ *         example: "Cool FM"
+ *     responses:
+ *       200:
+ *         description: Currently airing program
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 program:
+ *                   $ref: '#/components/schemas/Program'
+ *       400:
+ *         description: Station name is required
+ *       404:
+ *         description: Station not found
+ */
+router.get('/now-on-air', programController.getNowOnAir);
+
+// All routes below require authentication
 router.use(auth);
 
 /**
@@ -76,27 +108,6 @@ router.get('/', programController.getPrograms);
  *         description: Invalid day parameter
  */
 router.get('/day/:day', programController.getProgramsByDay);
-
-/**
- * @swagger
- * /api/programs/now-on-air:
- *   get:
- *     summary: Get currently airing program
- *     tags: [Programs]
- *     security:
- *       - BearerAuth: []
- *     responses:
- *       200:
- *         description: Currently airing program
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 program:
- *                   $ref: '#/components/schemas/Program'
- */
-router.get('/now-on-air', programController.getNowOnAir);
 
 /**
  * @swagger
