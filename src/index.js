@@ -38,6 +38,7 @@ const authRoutes = require('./routes/auth.routes');
 const programRoutes = require('./routes/program.routes');
 const oapRoutes = require('./routes/oap.routes');
 const mediaRoutes = require('./routes/media.routes');
+const dashboardRoutes = require('./routes/dashboard.routes');
 
 // Initialize express app
 const app = express();
@@ -76,6 +77,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/programs', programRoutes);
 app.use('/api/oaps', oapRoutes);
 app.use('/api/media', mediaRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // Error handling middleware
 app.use(errorHandler);

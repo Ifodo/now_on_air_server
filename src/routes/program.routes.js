@@ -100,6 +100,73 @@ router.get('/now-on-air', programController.getNowOnAir);
 
 /**
  * @swagger
+ * /api/programs/now-and-next:
+ *   get:
+ *     summary: Get combined Now On Air and Up Next summary
+ *     tags: [Programs]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Combined summary
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 nowOnAir:
+ *                   type: object
+ *                   nullable: true
+ *                   properties:
+ *                     programName:
+ *                       type: string
+ *                       example: "Morning Show"
+ *                     duration:
+ *                       type: object
+ *                       properties:
+ *                         start:
+ *                           type: string
+ *                           example: "06:00"
+ *                         end:
+ *                           type: string
+ *                           example: "09:00"
+ *                     oaps:
+ *                       type: array
+ *                       items:
+ *                         type: string
+ *                       example: ["John Doe", "Jane Smith"]
+ *                     image:
+ *                       type: string
+ *                       example: "http://localhost:5000/uploads/123-image.jpg"
+ *                 upNext:
+ *                   type: object
+ *                   nullable: true
+ *                   properties:
+ *                     programName:
+ *                       type: string
+ *                       example: "Midday Groove"
+ *                     duration:
+ *                       type: object
+ *                       properties:
+ *                         start:
+ *                           type: string
+ *                           example: "09:00"
+ *                         end:
+ *                           type: string
+ *                           example: "12:00"
+ *                     oaps:
+ *                       type: array
+ *                       items:
+ *                         type: string
+ *                       example: ["Alex Brown"]
+ *                     image:
+ *                       type: string
+ *                       example: "http://localhost:5000/uploads/456-image.jpg"
+ */
+router.get('/now-and-next', programController.getNowAndNextSummary);
+
+/**
+ * @swagger
  * /api/programs/up-next:
  *   get:
  *     summary: Get next scheduled program

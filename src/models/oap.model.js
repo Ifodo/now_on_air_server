@@ -6,6 +6,14 @@ const oapSchema = new mongoose.Schema({
     required: [true, 'OAP name is required'],
     trim: true
   },
+  realName: {
+    type: String,
+    trim: true
+  },
+  profile: {
+    type: String,
+    trim: true
+  },
   programs: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Program'

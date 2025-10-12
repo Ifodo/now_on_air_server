@@ -3,8 +3,10 @@ const OAP = require('../models/oap.model');
 // Create new OAP
 exports.createOAP = async (req, res) => {
   try {
+    const { programs, ...oapData } = req.body;
+
     const oap = new OAP({
-      ...req.body,
+      ...oapData,
       station: req.station._id
     });
 

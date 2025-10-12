@@ -22,6 +22,10 @@ const programSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  oaps: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'OAP'
+  }],
   days: [{
     type: String,
     enum: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']

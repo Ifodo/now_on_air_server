@@ -24,6 +24,9 @@ const schemas = {
       end: Joi.string().pattern(/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/).required()
     }).required(),
     programDetails: Joi.string().trim(),
+    oaps: Joi.array().items(
+      Joi.string().regex(/^[0-9a-fA-F]{24}$/)
+    ),
     days: Joi.array().items(
       Joi.string().valid('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')
     ).min(1).required(),
@@ -31,8 +34,17 @@ const schemas = {
   }),
 
   // OAP validation schemas
-  oap: Joi.object({
+  oapCreate: Joi.object({
     oapName: Joi.string().required().trim(),
+    realName: Joi.string().trim(),
+    profile: Joi.string().trim(),
+    picture: Joi.string().regex(/^[0-9a-fA-F]{24}$/) // MongoDB ObjectId
+  }),
+
+  oapUpdate: Joi.object({
+    oapName: Joi.string().trim(),
+    realName: Joi.string().trim(),
+    profile: Joi.string().trim(),
     programs: Joi.array().items(
       Joi.string().regex(/^[0-9a-fA-F]{24}$/) // MongoDB ObjectId
     ),
@@ -43,7 +55,7 @@ const schemas = {
 // Validation middleware factory
 const validate = (schema) => {
   return (req, res, next) => {
-    const { error } = schema.validate(req.body, {
+    const { error, value } = schema.validate(req.body, {
       abortEarly: false,
       stripUnknown: true
     });
@@ -60,6 +72,7 @@ const validate = (schema) => {
       });
     }
 
+    req.body = value;
     next();
   };
 };

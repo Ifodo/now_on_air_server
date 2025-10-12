@@ -119,6 +119,11 @@ const options = {
               }
             },
             programDetails: { type: 'string', example: 'Wake up with our energetic morning show!' },
+            oaps: {
+              type: 'array',
+              items: { type: 'string' },
+              example: ['507f1f77bcf86cd799439015', '507f1f77bcf86cd799439016']
+            },
             days: {
               type: 'array',
               items: {
@@ -135,6 +140,32 @@ const options = {
           required: ['oapName'],
           properties: {
             oapName: { type: 'string', example: 'John Doe' },
+            realName: { type: 'string', example: 'Jonathan Doe' },
+            profile: { type: 'string', example: 'Award-winning radio host with 10+ years of experience.' },
+            programs: {
+              type: 'array',
+              items: { type: 'string' },
+              example: ['507f1f77bcf86cd799439011', '507f1f77bcf86cd799439012']
+            },
+            picture: { type: 'string', example: '507f1f77bcf86cd799439013' }
+          }
+        },
+        OAPCreate: {
+          type: 'object',
+          required: ['oapName'],
+          properties: {
+            oapName: { type: 'string', example: 'John Doe' },
+            realName: { type: 'string', example: 'Jonathan Doe' },
+            profile: { type: 'string', example: 'Award-winning radio host with 10+ years of experience.' },
+            picture: { type: 'string', example: '507f1f77bcf86cd799439013' }
+          }
+        },
+        OAPUpdate: {
+          type: 'object',
+          properties: {
+            oapName: { type: 'string', example: 'John Doe' },
+            realName: { type: 'string', example: 'Jonathan Doe' },
+            profile: { type: 'string', example: 'Award-winning radio host with 10+ years of experience.' },
             programs: {
               type: 'array',
               items: { type: 'string' },
@@ -186,6 +217,10 @@ const options = {
         {
           name: 'Media',
           description: 'Media file management endpoints'
+        },
+        {
+          name: 'Dashboard',
+          description: 'Dashboard summary endpoints'
         }
       ]
     }

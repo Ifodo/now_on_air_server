@@ -20,10 +20,11 @@ router.use(auth);
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/OAP'
+ *             $ref: '#/components/schemas/OAPCreate'
  *           example:
  *             oapName: "John Doe"
- *             programs: ["507f1f77bcf86cd799439011"]
+ *             realName: "Jonathan Doe"
+ *             profile: "Award-winning radio host with 10+ years of experience."
  *             picture: "507f1f77bcf86cd799439013"
  *     responses:
  *       201:
@@ -60,7 +61,7 @@ router.use(auth);
  *       401:
  *         $ref: '#/components/responses/UnauthorizedError'
  */
-router.post('/', validate(schemas.oap), oapController.createOAP);
+router.post('/', validate(schemas.oapCreate), oapController.createOAP);
 
 /**
  * @swagger
@@ -180,7 +181,7 @@ router.get('/:id', oapController.getOAPById);
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/OAP'
+ *             $ref: '#/components/schemas/OAPUpdate'
  *     responses:
  *       200:
  *         description: OAP updated successfully
@@ -199,7 +200,7 @@ router.get('/:id', oapController.getOAPById);
  *       401:
  *         $ref: '#/components/responses/UnauthorizedError'
  */
-router.put('/:id', validate(schemas.oap), oapController.updateOAP);
+router.put('/:id', validate(schemas.oapUpdate), oapController.updateOAP);
 
 /**
  * @swagger
