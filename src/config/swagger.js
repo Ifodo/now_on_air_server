@@ -18,6 +18,10 @@ const options = {
     },
     servers: [
       {
+        url: 'https://noa.elektranbroadcast.com',
+        description: 'Production server',
+      },
+      {
         url: 'http://localhost:5000',
         description: 'Development server',
       },
@@ -208,7 +212,7 @@ const options = {
         },
         {
           name: 'Programs',
-          description: 'Radio program management endpoints'
+          description: 'Radio program management endpoints (GET endpoints are public, POST/PUT/DELETE require authentication)'
         },
         {
           name: 'OAPs',

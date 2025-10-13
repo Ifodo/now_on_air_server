@@ -4,7 +4,7 @@ const programController = require('../controllers/program.controller');
 const auth = require('../middleware/auth.middleware');
 const { validate, schemas } = require('../middleware/validate.middleware');
 
-// Public endpoint - No authentication required
+// Public GET endpoints - No authentication required
 /**
  * @swagger
  * /api/programs/now-on-air:
@@ -22,13 +22,6 @@ const { validate, schemas } = require('../middleware/validate.middleware');
  *     responses:
  *       200:
  *         description: Currently airing program
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 program:
- *                   $ref: '#/components/schemas/Program'
  *       400:
  *         description: Station name is required
  *       404:
@@ -36,9 +29,109 @@ const { validate, schemas } = require('../middleware/validate.middleware');
  */
 router.get('/now-on-air', programController.getNowOnAir);
 
-// All routes below require authentication
-router.use(auth);
+/**
+ * @swagger
+ * /api/programs/now-and-next:
+ *   get:
+ *     summary: Get combined Now On Air and Up Next summary (Public endpoint)
+ *     tags: [Programs]
+ *     parameters:
+ *       - in: query
+ *         name: stationName
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Name of the station
+ *         example: "Cool FM"
+ *     responses:
+ *       200:
+ *         description: Combined summary
+ *       400:
+ *         description: Station name is required
+ *       404:
+ *         description: Station not found
+ */
+router.get('/now-and-next', programController.getNowAndNextSummary);
 
+/**
+ * @swagger
+ * /api/programs/up-next:
+ *   get:
+ *     summary: Get next scheduled program (Public endpoint)
+ *     tags: [Programs]
+ *     parameters:
+ *       - in: query
+ *         name: stationName
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Name of the station
+ *         example: "Cool FM"
+ *     responses:
+ *       200:
+ *         description: Next scheduled program
+ *       400:
+ *         description: Station name is required
+ *       404:
+ *         description: Station not found
+ */
+router.get('/up-next', programController.getUpNext);
+
+/**
+ * @swagger
+ * /api/programs/day/{day}:
+ *   get:
+ *     summary: Get programs for a specific day (Public endpoint)
+ *     tags: [Programs]
+ *     parameters:
+ *       - in: path
+ *         name: day
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+ *       - in: query
+ *         name: stationName
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Name of the station
+ *         example: "Cool FM"
+ *     responses:
+ *       200:
+ *         description: List of programs for the specified day
+ *       400:
+ *         description: Invalid parameters
+ *       404:
+ *         description: Station not found
+ */
+router.get('/day/:day', programController.getProgramsByDay);
+
+/**
+ * @swagger
+ * /api/programs:
+ *   get:
+ *     summary: Get all programs for the station (Public endpoint)
+ *     tags: [Programs]
+ *     parameters:
+ *       - in: query
+ *         name: stationName
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Name of the station
+ *         example: "Cool FM"
+ *     responses:
+ *       200:
+ *         description: List of programs
+ *       400:
+ *         description: Station name is required
+ *       404:
+ *         description: Station not found
+ */
+router.get('/', programController.getPrograms);
+
+// Protected routes - Authentication required for write operations
 /**
  * @swagger
  * /api/programs:
@@ -61,141 +154,7 @@ router.use(auth);
  *       401:
  *         description: Not authenticated
  */
-router.post('/', validate(schemas.program), programController.createProgram);
-
-/**
- * @swagger
- * /api/programs:
- *   get:
- *     summary: Get all programs for the station
- *     tags: [Programs]
- *     security:
- *       - BearerAuth: []
- *     responses:
- *       200:
- *         description: List of programs
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 programs:
- *                   type: array
- *                   items:
- *                     $ref: '#/components/schemas/Program'
- */
-router.get('/', programController.getPrograms);
-
-/**
- * @swagger
- * /api/programs/day/{day}:
- *   get:
- *     summary: Get programs for a specific day
- *     tags: [Programs]
- *     security:
- *       - BearerAuth: []
- *     parameters:
- *       - in: path
- *         name: day
- *         required: true
- *         schema:
- *           type: string
- *           enum: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
- *     responses:
- *       200:
- *         description: List of programs for the specified day
- *       400:
- *         description: Invalid day parameter
- */
-router.get('/day/:day', programController.getProgramsByDay);
-
-/**
- * @swagger
- * /api/programs/now-and-next:
- *   get:
- *     summary: Get combined Now On Air and Up Next summary
- *     tags: [Programs]
- *     security:
- *       - BearerAuth: []
- *     responses:
- *       200:
- *         description: Combined summary
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 nowOnAir:
- *                   type: object
- *                   nullable: true
- *                   properties:
- *                     programName:
- *                       type: string
- *                       example: "Morning Show"
- *                     duration:
- *                       type: object
- *                       properties:
- *                         start:
- *                           type: string
- *                           example: "06:00"
- *                         end:
- *                           type: string
- *                           example: "09:00"
- *                     oaps:
- *                       type: array
- *                       items:
- *                         type: string
- *                       example: ["John Doe", "Jane Smith"]
- *                     image:
- *                       type: string
- *                       example: "http://localhost:5000/uploads/123-image.jpg"
- *                 upNext:
- *                   type: object
- *                   nullable: true
- *                   properties:
- *                     programName:
- *                       type: string
- *                       example: "Midday Groove"
- *                     duration:
- *                       type: object
- *                       properties:
- *                         start:
- *                           type: string
- *                           example: "09:00"
- *                         end:
- *                           type: string
- *                           example: "12:00"
- *                     oaps:
- *                       type: array
- *                       items:
- *                         type: string
- *                       example: ["Alex Brown"]
- *                     image:
- *                       type: string
- *                       example: "http://localhost:5000/uploads/456-image.jpg"
- */
-router.get('/now-and-next', programController.getNowAndNextSummary);
-
-/**
- * @swagger
- * /api/programs/up-next:
- *   get:
- *     summary: Get next scheduled program
- *     tags: [Programs]
- *     security:
- *       - BearerAuth: []
- *     responses:
- *       200:
- *         description: Next scheduled program
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 program:
- *                   $ref: '#/components/schemas/Program'
- */
-router.get('/up-next', programController.getUpNext);
+router.post('/', auth, validate(schemas.program), programController.createProgram);
 
 /**
  * @swagger
@@ -220,10 +179,12 @@ router.get('/up-next', programController.getUpNext);
  *     responses:
  *       200:
  *         description: Program updated successfully
+ *       401:
+ *         description: Not authenticated
  *       404:
  *         description: Program not found
  */
-router.put('/:id', validate(schemas.program), programController.updateProgram);
+router.put('/:id', auth, validate(schemas.program), programController.updateProgram);
 
 /**
  * @swagger
@@ -242,9 +203,11 @@ router.put('/:id', validate(schemas.program), programController.updateProgram);
  *     responses:
  *       200:
  *         description: Program deleted successfully
+ *       401:
+ *         description: Not authenticated
  *       404:
  *         description: Program not found
  */
-router.delete('/:id', programController.deleteProgram);
+router.delete('/:id', auth, programController.deleteProgram);
 
 module.exports = router; 

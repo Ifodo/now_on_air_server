@@ -24,10 +24,26 @@ exports.createProgram = async (req, res) => {
   }
 };
 
-// Get all programs for station
+// Get all programs for station (Public endpoint - uses stationName query param)
 exports.getPrograms = async (req, res) => {
   try {
-    const programs = await Program.find({ station: req.station._id })
+    const { stationName } = req.query;
+
+    // Validate stationName parameter
+    if (!stationName) {
+      return res.status(400).json({ message: 'Station name is required' });
+    }
+
+    // Find station by name (case-insensitive)
+    const station = await Station.findOne({ 
+      stationName: { $regex: new RegExp(`^${stationName.trim()}$`, 'i') }
+    });
+
+    if (!station) {
+      return res.status(404).json({ message: 'Station not found' });
+    }
+
+    const programs = await Program.find({ station: station._id })
       .populate('thumbnail', 'path')
       .populate('oaps', 'oapName realName picture')
       .sort('duration.start');
@@ -38,12 +54,28 @@ exports.getPrograms = async (req, res) => {
   }
 };
 
-// Get programs by day
+// Get programs by day (Public endpoint - uses stationName query param)
 exports.getProgramsByDay = async (req, res) => {
   try {
     const { day } = req.params;
+    const { stationName } = req.query;
+
+    // Validate stationName parameter
+    if (!stationName) {
+      return res.status(400).json({ message: 'Station name is required' });
+    }
+
+    // Find station by name (case-insensitive)
+    const station = await Station.findOne({ 
+      stationName: { $regex: new RegExp(`^${stationName.trim()}$`, 'i') }
+    });
+
+    if (!station) {
+      return res.status(404).json({ message: 'Station not found' });
+    }
+
     const programs = await Program.find({
-      station: req.station._id,
+      station: station._id,
       days: day
     })
       .populate('thumbnail', 'path')
@@ -59,15 +91,17 @@ exports.getProgramsByDay = async (req, res) => {
 // Get current on-air program (Public endpoint - uses stationName query param)
 exports.getNowOnAir = async (req, res) => {
   try {
-    const { stationName } = req.query;
+    const { stationName, debug } = req.query;
 
     // Validate stationName parameter
     if (!stationName) {
       return res.status(400).json({ message: 'Station name is required' });
     }
 
-    // Find station by name
-    const station = await Station.findOne({ stationName: stationName.trim() });
+    // Find station by name (case-insensitive)
+    const station = await Station.findOne({ 
+      stationName: { $regex: new RegExp(`^${stationName.trim()}$`, 'i') }
+    });
 
     if (!station) {
       return res.status(404).json({ message: 'Station not found' });
@@ -77,6 +111,27 @@ exports.getNowOnAir = async (req, res) => {
     const currentTime = now.getHours().toString().padStart(2, '0') + ':' + 
                        now.getMinutes().toString().padStart(2, '0');
     const currentDay = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][now.getDay()];
+
+    // Debug mode: return all programs and current time info
+    if (debug === 'true') {
+      const allPrograms = await Program.find({ station: station._id })
+        .populate('thumbnail', 'path')
+        .populate('oaps', 'oapName realName picture');
+      
+      return res.json({
+        debug: true,
+        serverTime: now.toISOString(),
+        currentTime: currentTime,
+        currentDay: currentDay,
+        stationId: station._id,
+        totalPrograms: allPrograms.length,
+        programs: allPrograms.map(p => ({
+          programName: p.programName,
+          days: p.days,
+          duration: p.duration
+        }))
+      });
+    }
 
     const program = await Program.findOne({
       station: station._id,
@@ -96,16 +151,32 @@ exports.getNowOnAir = async (req, res) => {
   }
 };
 
-// Get up next program
+// Get up next program (Public endpoint - uses stationName query param)
 exports.getUpNext = async (req, res) => {
   try {
+    const { stationName } = req.query;
+
+    // Validate stationName parameter
+    if (!stationName) {
+      return res.status(400).json({ message: 'Station name is required' });
+    }
+
+    // Find station by name (case-insensitive)
+    const station = await Station.findOne({ 
+      stationName: { $regex: new RegExp(`^${stationName.trim()}$`, 'i') }
+    });
+
+    if (!station) {
+      return res.status(404).json({ message: 'Station not found' });
+    }
+
     const now = new Date();
     const currentTime = now.getHours().toString().padStart(2, '0') + ':' + 
                        now.getMinutes().toString().padStart(2, '0');
     const currentDay = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][now.getDay()];
 
     const nextProgram = await Program.findOne({
-      station: req.station._id,
+      station: station._id,
       days: currentDay,
       'duration.start': { $gt: currentTime }
     })
@@ -117,7 +188,7 @@ exports.getUpNext = async (req, res) => {
       // If no next program today, get first program of next day
       const nextDay = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][(now.getDay() + 1) % 7];
       const tomorrowFirstProgram = await Program.findOne({
-        station: req.station._id,
+        station: station._id,
         days: nextDay
       })
         .sort('duration.start')
@@ -178,10 +249,25 @@ exports.deleteProgram = async (req, res) => {
   }
 };
 
-// Combined now-and-next summary
+// Combined now-and-next summary (Public endpoint - uses stationName query param)
 exports.getNowAndNextSummary = async (req, res) => {
   try {
-    const stationId = req.station._id;
+    const { stationName } = req.query;
+
+    // Validate stationName parameter
+    if (!stationName) {
+      return res.status(400).json({ message: 'Station name is required' });
+    }
+
+    // Find station by name (case-insensitive)
+    const station = await Station.findOne({ 
+      stationName: { $regex: new RegExp(`^${stationName.trim()}$`, 'i') }
+    });
+
+    if (!station) {
+      return res.status(404).json({ message: 'Station not found' });
+    }
+
     const now = new Date();
     const currentTime = now.getHours().toString().padStart(2, '0') + ':' + 
                        now.getMinutes().toString().padStart(2, '0');
@@ -194,7 +280,7 @@ exports.getNowAndNextSummary = async (req, res) => {
     };
 
     const nowOnAir = await Program.findOne({
-      station: stationId,
+      station: station._id,
       days: currentDay,
       'duration.start': { $lte: currentTime },
       'duration.end': { $gt: currentTime }
@@ -203,7 +289,7 @@ exports.getNowAndNextSummary = async (req, res) => {
       .populate('oaps', 'oapName');
 
     let upNext = await Program.findOne({
-      station: stationId,
+      station: station._id,
       days: currentDay,
       'duration.start': { $gt: currentTime }
     })
@@ -214,7 +300,7 @@ exports.getNowAndNextSummary = async (req, res) => {
     if (!upNext) {
       const nextDay = daysOfWeek[(now.getDay() + 1) % 7];
       upNext = await Program.findOne({
-        station: stationId,
+        station: station._id,
         days: nextDay
       })
         .sort('duration.start')
