@@ -39,6 +39,7 @@ const programRoutes = require('./routes/program.routes');
 const oapRoutes = require('./routes/oap.routes');
 const mediaRoutes = require('./routes/media.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
+const fixRoutes = require('./routes/fix.routes');
 
 // Initialize express app
 const app = express();
@@ -78,6 +79,7 @@ app.use('/api/programs', programRoutes);
 app.use('/api/oaps', oapRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/fix', fixRoutes);
 
 // Error handling middleware
 app.use(errorHandler);
