@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const Station = require('../models/station.model');
+const User = require('../models/user.model');
 
 const auth = async (req, res, next) => {
   try {
@@ -10,13 +10,14 @@ const auth = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const station = await Station.findOne({ _id: decoded.id });
+    const user = await User.findOne({ _id: decoded.id }).populate('station');
 
-    if (!station) {
+    if (!user) {
       return res.status(401).json({ message: 'Authentication failed' });
     }
 
-    req.station = station;
+    req.user = user;
+    req.station = user.station; // For backward compatibility with existing controllers
     req.token = token;
     next();
   } catch (error) {

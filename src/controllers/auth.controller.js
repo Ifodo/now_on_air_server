@@ -1,44 +1,64 @@
 const jwt = require('jsonwebtoken');
 const Station = require('../models/station.model');
+const User = require('../models/user.model');
 
-// Register new station
+// Register new user for a station
 exports.register = async (req, res) => {
   try {
     const { stationName, frequency, userName, email, password } = req.body;
 
     // Check if email already exists
-    const existingStation = await Station.findOne({ email });
-    if (existingStation) {
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
       return res.status(400).json({ message: 'Email already registered' });
     }
 
-    // Create new station
-    const station = new Station({
-      stationName,
-      frequency,
+    // Find or create station
+    let station = await Station.findOne({ stationName: stationName.trim() });
+    
+    if (!station) {
+      // Create new station if it doesn't exist
+      station = new Station({
+        stationName: stationName.trim(),
+        frequency
+      });
+      await station.save();
+    }
+
+    // Create new user associated with the station
+    const user = new User({
       userName,
       email,
-      password
+      password,
+      station: station._id,
+      role: 'admin' // First user becomes admin
     });
 
-    await station.save();
+    await user.save();
+
+    // Populate station data
+    await user.populate('station');
 
     // Generate JWT token
     const token = jwt.sign(
-      { id: station._id },
+      { id: user._id, stationId: station._id },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN }
     );
 
     res.status(201).json({
-      message: 'Station registered successfully',
+      message: 'Registration successful',
       token,
+      user: {
+        id: user._id,
+        userName: user.userName,
+        email: user.email,
+        role: user.role
+      },
       station: {
         id: station._id,
         stationName: station.stationName,
-        frequency: station.frequency,
-        userName: station.userName,
-        email: station.email
+        frequency: station.frequency
       }
     });
   } catch (error) {
@@ -46,26 +66,26 @@ exports.register = async (req, res) => {
   }
 };
 
-// Login station
+// Login user
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Find station by email
-    const station = await Station.findOne({ email });
-    if (!station) {
+    // Find user by email and populate station
+    const user = await User.findOne({ email }).populate('station');
+    if (!user) {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 
     // Check password
-    const isMatch = await station.comparePassword(password);
+    const isMatch = await user.comparePassword(password);
     if (!isMatch) {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 
     // Generate JWT token
     const token = jwt.sign(
-      { id: station._id },
+      { id: user._id, stationId: user.station._id },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN }
     );
@@ -73,12 +93,16 @@ exports.login = async (req, res) => {
     res.json({
       message: 'Login successful',
       token,
+      user: {
+        id: user._id,
+        userName: user.userName,
+        email: user.email,
+        role: user.role
+      },
       station: {
-        id: station._id,
-        stationName: station.stationName,
-        frequency: station.frequency,
-        userName: station.userName,
-        email: station.email
+        id: user.station._id,
+        stationName: user.station.stationName,
+        frequency: user.station.frequency
       }
     });
   } catch (error) {
@@ -86,17 +110,21 @@ exports.login = async (req, res) => {
   }
 };
 
-// Get current station profile
+// Get current user profile
 exports.getProfile = async (req, res) => {
   try {
-    const station = req.station;
+    const user = req.user;
     res.json({
+      user: {
+        id: user._id,
+        userName: user.userName,
+        email: user.email,
+        role: user.role
+      },
       station: {
-        id: station._id,
-        stationName: station.stationName,
-        frequency: station.frequency,
-        userName: station.userName,
-        email: station.email
+        id: user.station._id,
+        stationName: user.station.stationName,
+        frequency: user.station.frequency
       }
     });
   } catch (error) {
