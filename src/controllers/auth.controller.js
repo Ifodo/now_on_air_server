@@ -7,6 +7,8 @@ exports.register = async (req, res) => {
   try {
     const { stationName, frequency, userName, email, password } = req.body;
 
+    console.log('Registration attempt:', { stationName, userName, email });
+
     // Check if email already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -18,11 +20,15 @@ exports.register = async (req, res) => {
     
     if (!station) {
       // Create new station if it doesn't exist
+      console.log('Creating new station:', stationName);
       station = new Station({
         stationName: stationName.trim(),
         frequency
       });
       await station.save();
+      console.log('Station created:', station._id);
+    } else {
+      console.log('Using existing station:', station._id);
     }
 
     // Create new user associated with the station
@@ -35,6 +41,7 @@ exports.register = async (req, res) => {
     });
 
     await user.save();
+    console.log('User created:', user._id);
 
     // Populate station data
     await user.populate('station');
@@ -62,6 +69,7 @@ exports.register = async (req, res) => {
       }
     });
   } catch (error) {
+    console.error('Registration error:', error);
     res.status(500).json({ message: 'Registration failed', error: error.message });
   }
 };
@@ -71,17 +79,23 @@ exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    console.log('Login attempt:', { email });
+
     // Find user by email and populate station
     const user = await User.findOne({ email }).populate('station');
     if (!user) {
+      console.log('User not found:', email);
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 
     // Check password
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
+      console.log('Password mismatch for:', email);
       return res.status(401).json({ message: 'Invalid email or password' });
     }
+
+    console.log('Login successful for:', email);
 
     // Generate JWT token
     const token = jwt.sign(
@@ -106,6 +120,7 @@ exports.login = async (req, res) => {
       }
     });
   } catch (error) {
+    console.error('Login error:', error);
     res.status(500).json({ message: 'Login failed', error: error.message });
   }
 };
